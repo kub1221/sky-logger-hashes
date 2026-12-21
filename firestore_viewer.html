@@ -2,17 +2,20 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <title>☁️ Sky Logger — Firestore照合ビュー</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sky Logger ｜ 一覧の照合（旧ツール）</title>
   <style>
     body {
       background: #111;
       color: #eee;
       font-family: monospace;
       white-space: pre-wrap;
-      margin: 40px;
+      margin: 2rem 5%;
+      overflow-wrap: anywhere;
     }
     h1 { color: #7ec8ff; }
-    .note { color: #888; font-size: 0.9em; margin-bottom: 1.5em; }
+    .note { color: #ddd; font: 1rem/1.8 system-ui, sans-serif; white-space: normal; margin-bottom: 1.5em; }
+    .note a { color: #b6dbff; }
     .ok { color: #00ff99; }
     .ng { color: #ff5555; }
     .warn { color: #ffcc00; }
@@ -91,9 +94,9 @@
           );
 
           if (!ledgerItem && !firestoreItem) {
-            results.push(`⚠️ Firestore・GitHub どちらにも存在しません: ${targetId}`);
+            results.push(`⚠️ Firestoreと一覧のどちらにも見つかりません: ${targetId}`);
           } else if (!ledgerItem) {
-            results.push(`⚠️ GitHub に存在しません: ${targetId}`);
+            results.push(`⚠️ 一覧（ledger.json）に見つかりません: ${targetId}`);
           } else if (!firestoreItem) {
             results.push(`⚠️ Firestore に存在しません: ${targetId}`);
           } else {
@@ -105,7 +108,7 @@
             if (ledgerItem.hash === firestoreItem.hash) {
               results.push(`✅ 一致: ${targetId}\n   hash: ${ledgerItem.hash}${pairInfo}`);
             } else {
-              results.push(`❌ 不一致: ${targetId}\n   Firestore: ${firestoreItem.hash}\n   GitHub: ${ledgerItem.hash}${pairInfo}`);
+              results.push(`❌ 不一致: ${targetId}\n   Firestore: ${firestoreItem.hash}\n   一覧: ${ledgerItem.hash}${pairInfo}`);
             }
           }
         }
@@ -133,18 +136,18 @@
             if (hashMatch) {
               results.push(`✅ 一致: ${log.id}\n   hash: ${log.hash}${pairInfo}`);
             } else {
-              results.push(`❌ 不一致: ${log.id}\n   Firestore: ${match.hash}\n   GitHub: ${log.hash}${pairInfo}`);
+              results.push(`❌ 不一致: ${log.id}\n   Firestore: ${match.hash}\n   一覧: ${log.hash}${pairInfo}`);
             }
           }
         }
 
         // 出力
-        output.innerHTML =
-          `<span class="ok">✅ GitHub & Firestore照合完了</span>\n\n` +
+        output.textContent =
+          `✅ 一覧とFirestoreの照合完了\n\n` +
           results.join("\n----------------------------------------\n");
 
       } catch (err) {
-        output.innerHTML = `<span class="ng">❌ 読み込みエラー:</span> ${err.message}`;
+        output.textContent = `❌ 読み込みエラー ${err.message}`;
         console.error(err);
       }
     }
@@ -168,10 +171,12 @@
 </head>
 
 <body>
-  <h1>☁️ Sky Logger — Firestore照合ビュー</h1>
+  <h1>Sky Logger ｜ 一覧の照合（旧ツール）</h1>
   <p class="note">
-    Firestore と GitHub のログを自動照合して、改ざんがないかを確認します。<br>
-    URL に <code>?videoId=xxxxx</code> を付けると、その1件だけを個別照合できます。
+    映像ごとの撮影記録は<a href="verify.html">公開記録の照合</a>で確認できます。<br>
+    この旧ツールは、GitHubの一覧（ledger.json）とFirestoreのハッシュ値を比較します。
+    一覧には重複や未掲載の撮影IDがあるため、件数は撮影数と異なる場合があります。
+    「一致」は比較した値が同じことを示します。映像の変更の有無は判定できません。
   </p>
 
   <div id="output">読み込み中...</div>
@@ -182,7 +187,7 @@
     <button id="btn-single" class="btn btn-blue">🎯 個別照合モード</button>
   </div>
 
-  <a href="https://kub1221.github.io/sky-logger-hashes/"
-     class="btn btn-gray" style="margin-top:1.5em;">📘 Sky Logger Hash Archive に戻る</a>
+  <a href="https://github.com/kub1221/sky-logger-hashes#readme"
+     class="btn btn-gray" style="margin-top:1.5em;">撮影記録の案内へ</a>
 </body>
 </html>
