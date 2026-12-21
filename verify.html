@@ -145,7 +145,7 @@ function draw(){
   if(!state)return;
   if(state.message){
     add(output,'section',state.message==='loading'?t('公開記録を取得しています…','Retrieving public records…'):
-      state.message==='link'?t('リンクの撮影IDや照合条件を確認できません。作品からもう一度開いてください。','The recording link is ambiguous or invalid. Reopen it from the work.'):
+      state.message==='link'?t('リンクの撮影IDや照合条件を確認できません。映像の再生画面からもう一度開いてください。','The recording link is ambiguous or invalid. Reopen the link from the playback screen.'):
       state.message==='pair'?t('Groundの撮影IDが不正か、Skyと同じです。','The Ground ID is invalid or the same as the Sky ID.'):
       t('撮影IDを省略せずに入力してください。拡張子 .txt は不要です。','Enter the full recording ID without .txt.'),'warn');
     return;
@@ -155,8 +155,8 @@ function draw(){
     if(binding==='roles'||binding==='different'){
       el('retry').hidden=false;
       add(output,'section',binding==='roles'?
-        t('リンクの空・地上の区分が公開記録と異なります。この作品としての照合を中止しました。','The recording roles in this link differ from the public records. The check for this work has stopped.'):
-        t('空と地上が別の組として登録されています。この作品としての照合を中止しました。','Sky and Ground are registered in different groups. The check for this work has stopped.'),'warn');
+        t('リンクの空・地上の区分が公開記録と異なります。撮影記録の照合を中止しました。','The recording roles in this link differ from the public records. The check for this film has stopped.'):
+        t('空と地上が別の組として登録されています。撮影記録の照合を中止しました。','Sky and Ground are registered in different groups. The check for this film has stopped.'),'warn');
       return;
     }
   }
@@ -229,7 +229,7 @@ function language(){
     else a.removeAttribute('aria-current');
   }
   el('title').textContent=t('公開記録の照合','Compare public records');
-  if(workView)el('title').textContent=t('この作品の撮影記録','Records for this work');
+  if(workView)el('title').textContent=t('この映像の撮影記録','Records for this film');
   document.title=el('title').textContent+' | sky archive';
   el('intro').textContent=t('撮影IDを入力すると、GitHubとFirestoreのハッシュ値を照合し、両方の値を表示します。','Compare the hashes saved on GitHub and in Firestore for the same recording ID.');
   if(workView){
