@@ -1,205 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <title>Sky Logger — Auto Verification</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>sky archive ｜ 公開記録の照合</title>
   <style>
-    :root {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 0;
-      background: #050710; color: #f5f5f5;
-    }
-    header {
-      padding: 24px 20px 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      background: radial-gradient(circle at top, #243b6b 0, #050710 45%);
-    }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .05em; }
-    .subtitle { margin: 0; font-size: 13px; opacity: .78; }
-    main { padding: 16px 20px 32px; }
-    section { margin-bottom: 20px; }
-    label { font-size: 13px; display: block; margin-bottom: 4px; opacity: .9; }
-    input[type="text"] {
-      width: 100%; padding: 7px 9px;
-      border-radius: 6px; background: rgba(5,7,16,.9);
-      border: 1px solid rgba(255,255,255,.2);
-      font-size: 13px; color: #f5f5f5;
-    }
-    button {
-      margin-top: 10px; padding: 7px 14px;
-      border-radius: 999px; background: #75bcff;
-      border: none; font-weight: 600; cursor: pointer;
-      color: #050710; font-size: 13px;
-    }
-    .status-box {
-      margin-top: 14px; padding: 12px 14px;
-      border-radius: 8px; background: rgba(15,20,40,.9);
-      border: 1px solid rgba(255,255,255,0.08);
-      font-size: 12px; line-height: 1.7; white-space: pre-wrap;
-      min-height: 60px;
-    }
-    .status-line { display:flex; gap:8px; margin-bottom:4px; }
-    .status-line span.icon { width:1.2em; text-align:center; }
-    .status-ok { color:#9be28f; }
-    .status-warn { color:#ffd166; }
-    .status-error { color:#ff6b6b; }
-    .summary-ok,.summary-warn,.summary-error {
-      margin-top:10px; padding:10px 12px; border-radius:8px;
-      font-size:12px;
-    }
-    .summary-ok { background:rgba(23,80,43,.9); border:1px solid rgba(155,226,143,.8); }
-    .summary-warn { background:rgba(80,65,23,.9); border:1px solid rgba(255,209,102,.9); }
-    .summary-error { background:rgba(80,29,28,.9); border:1px solid rgba(255,107,107,.9); }
-    footer {
-      border-top:1px solid rgba(255,255,255,0.08);
-      padding:10px 20px 18px; font-size:11px; opacity:.6;
-    }
+    body { background:#090a0b; color:#eee; font:1rem/1.9 system-ui,sans-serif; max-width:36rem; margin:12vh auto; padding:0 6%; }
+    a { color:inherit; text-underline-offset:.3em; }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="wrap">
-    <h1>Sky Logger — Auto Verification</h1>
-    <p class="subtitle">
-      Firestore 公開ログ と GitHub ハッシュを照合し、ログ改ざんの有無を自動検証します。
-    </p>
-  </div>
-</header>
-
-<main>
-  <div class="wrap">
-    <section>
-      <label for="idInput">videoId / logId</label>
-      <input id="idInput" type="text" placeholder="例: e53434bf-8537-48f2-b32d-af99edff9aec" />
-      <button id="runBtn">この ID で検証する</button>
-      <p style="font-size:11px;opacity:.7;margin-top:6px;">
-        URL パラメータ <code>?videoId=</code> または <code>?logId=</code> が指定されている場合、自動で検証します。
-      </p>
-    </section>
-
-    <section>
-      <div id="summary"></div>
-      <div id="status" class="status-box">まだ検証は実行されていません。</div>
-    </section>
-  </div>
-</main>
-
-<footer>
-  <div class="wrap">
-    このページは Sky Logger 検証システムの内部ツールです。
-  </div>
-</footer>
-
-<script>
-  const FB_PROJECT_ID = "sky-logger-appv1";
-  const API_KEY = "AIzaSyA9mECKLUUpyaLsVLZJjq7KeZOEVzA";
-  const COLLECTION = "public_logs";
-  const GH_BASE = "https://raw.githubusercontent.com/kub1221/sky-logger-hashes/main/";
-
-  const statusEl = document.getElementById("status");
-  const summaryEl = document.getElementById("summary");
-
-  function resetStatus() { statusEl.innerHTML = ""; }
-  function append(icon, text, cls="") {
-    statusEl.innerHTML += `<div class="status-line ${cls}">
-      <span class="icon">${icon}</span><span>${text}</span></div>`;
-  }
-  function setSummary(type, text) {
-    summaryEl.innerHTML =
-      `<div class="summary-${type}">${text}</div>`;
-  }
-
-  function params() {
-    const p = new URLSearchParams(location.search);
-    return {
-      videoId: p.get("videoId")?.trim() || "",
-      logId: p.get("logId")?.trim() || ""
-    };
-  }
-
-  async function fetchFS(id) {
-    const url = `https://firestore.googleapis.com/v1/projects/${FB_PROJECT_ID}/databases/(default)/documents/${COLLECTION}/${id}?key=${API_KEY}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("Firestore error " + res.status);
-    return await res.json();
-  }
-
-  function extract(doc) {
-    const f = doc.fields;
-    const val = (x)=> x?.stringValue ?? x?.integerValue ?? x?.doubleValue ?? null;
-    return {
-      id: val(f.id),
-      videoId: val(f.videoId),
-      hash: val(f.hash),
-      githubPath: val(f.githubPath),
-      // ✅ ペア情報の抽出を追加
-      pairGroupId: val(f.pairGroupId),
-      role: val(f.role)
-    };
-  }
-
-  async function fetchGH(path) {
-    const url = GH_BASE + path;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("GitHub hash error " + res.status);
-    return (await res.text()).trim();
-  }
-
-  async function verify() {
-    resetStatus();
-    const p = params();
-    const effectiveId =
-      document.getElementById("idInput").value.trim() ||
-      p.videoId || p.logId;
-
-    if (!effectiveId) { alert("ID を入力してください"); return; }
-
-    document.getElementById("idInput").value = effectiveId;
-    append("🔍", `ID: ${effectiveId}`, "status-warn");
-
-    try {
-      append("⏳", "Firestore を取得中…");
-      const doc = await fetchFS(effectiveId);
-      const log = extract(doc);
-      append("📄", "Firestore ログ取得完了", "status-ok");
-
-      // ✅ ペア情報の表示を追加
-      if (log.pairGroupId && log.role) {
-        append("🔗", `ペア情報: ${log.role.toUpperCase()} (ID: ${log.pairGroupId})`, "status-warn");
-      }
-
-      append("🧩", `hash(Firestore): ${log.hash}`, "status-ok");
-      append("⏳", "GitHub ハッシュ取得中…");
-
-      const gh = await fetchGH(log.githubPath);
-      append("🔑", `hash(GitHub): ${gh}`, "status-ok");
-
-      if (log.hash === gh) {
-        append("✅", "🔥 Firestore と GitHub の hash が完全一致", "status-ok");
-        setSummary("ok", "このログは改ざんされていません。");
-      } else {
-        append("❌", "Firestore と GitHub の hash が一致しません", "status-error");
-        setSummary("error", "⚠️ 改ざんの可能性があります。");
-      }
-
-    } catch (e) {
-      append("❌", "エラー: " + e.message, "status-error");
-      setSummary("error", "検証中にエラーが発生しました。");
+  <main>
+    <p>sky archive</p>
+    <p><a id="next" href="verify.html">公開記録の照合へ進む <span lang="en">/ Compare public records</span> →</a></p>
+    <noscript>撮影IDを照合するには、JavaScriptが使えるブラウザでこのリンクを開いてください。</noscript>
+  </main>
+  <script>
+    // Keep existing links working with the same comparison logic as verify.html.
+    const link = document.getElementById('next');
+    const next = new URL(link.href);
+    const allowed = new Set(['videoId', 'logId', 'skyId', 'groundId', 'hash', 'view']);
+    for (const [key, value] of new URLSearchParams(location.search)) {
+      if (allowed.has(key)) next.searchParams.append(key, value);
     }
-  }
-
-  document.getElementById("runBtn").onclick = verify;
-  window.onload = () => {
-    const p = params();
-    if (p.videoId || p.logId) verify();
-  };
-</script>
+    if (location.hash === '#en') next.hash = 'en';
+    link.href = next.href;
+    location.replace(next.href);
+  </script>
 </body>
 </html>
