@@ -169,6 +169,7 @@ function draw(){
     const detail = workView ? add(section,'details','') : section;
     if(workView){
       add(detail,'summary',t('撮影IDとハッシュ値','Recording ID and hashes'));
+      add(detail,'p',t('この照合には、撮影時のQRコードに含まれるハッシュ値は使用していません。','This comparison excludes the hash in the QR code shown during filming.'),'context');
       detail.open=status!=='ok';
     }
     add(detail,'p',id,'id');
@@ -240,7 +241,7 @@ function language(){
     el('returnAbout').hidden=false;
     el('guide').hidden=true;
     output.className='work';
-    el('intro').textContent=t('GitHubとFirestoreに保存された撮影記録のハッシュ値を照合します。撮影時のQRコードは照合に含みません。','We compare the recording hashes on GitHub and in Firestore. This check does not include the QR code recorded on camera.');
+    el('intro').textContent=t('この映像の撮影記録について、GitHubとFirestoreに公開されたハッシュ値を照合します。','We compare the hashes published on GitHub and in Firestore for this film.');
     el('retry').textContent=t('もう一度照合する','Try again');
   }
   el('label').textContent=t('撮影ID','Recording ID');
