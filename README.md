@@ -1,63 +1,69 @@
-# Sky Logger Hash Archive
+# sky archive ｜ 撮影記録
 
-**Sky Logger App — Tamper-proof Log Hash Repository**
+[English](#english)
 
-このリポジトリは、Sky Logger App が自動生成した撮影ログの SHA-256 ハッシュ値を公開保存するためのアーカイブです。
-アップロード処理は Firebase Cloud Functions により自動で行われ、すべての記録が GitHub 上で改ざん不能な形で保持されます。
+空を見上げた場所で、地上にもカメラを向けます。
 
-## 📂 Repository Structure
-* `/hashes/{logId}.txt`     ← Sky Logger が生成した SHA-256 ハッシュ（1行のみ）
-* `ledger.json`         ← 公開用の簡易台帳（id / videoId / hash / createdAt）
-* `verify.html`         ← 3者照合ツール（URL → Firestore → GitHub）
-* `auto.html`           ← 自動照合版（内部用）
+sky archive では、空と、その下に広がる風景を一組の映像として残しています。空だけを収めた映像もあります。
 
+## 映像の撮影記録を確かめる
 
-### 各ファイルについて：
+**アプリで鑑賞中の方**は、映像の再生画面で **「…」→ ABOUT → この映像の撮影記録** を選んでください。撮影IDの入力は不要です。空と地上が一組の映像では、それぞれの結果が表示されます。
 
-**🔹 hashes/{logId}.txt**
-* 1つの Firestore ログ（public_logs/{logId}）に対応
-* 内容は SHA-256 ハッシュ値 1行のみ
-* App で生成されたハッシュを Functions がそのまま保存します（＝GitHub 側では一切計算せず “受け取った値を固定化”）
+**撮影IDをお持ちの方**は、[照合ページ](https://kub1221.github.io/sky-logger-hashes/verify.html) にIDを入力し、「照合する」を選んでください。
 
-**🔹 ledger.json**
-* すべての公開ログの 最小限のメタデータ台帳
-* `id` / `videoId` / `hash` / `createdAt (UTC)`
-* Full JSON（位置情報・UUIDなど）は非公開で、プライバシーを保護します。
+## 「一致」とは
 
-**🔹 verify.html**
-公開ログの真偽を次の 3者で自動照合します：
-1. QRコードの URL パラメータ
-2. Firestore public_logs
-3. GitHub /hashes のハッシュ
+同じ撮影IDについて、GitHubとFirestoreの2か所に公開されたハッシュ値が同じことを示します。ハッシュ値は、撮影時に記録した時刻や位置情報などから作る64文字の英数字です。
 
-一致した場合、ログは改ざんされていないことが確認できます。
+映像そのものは計算に使いません。この照合では、映像の変更の有無や、記録された時刻・位置の精度は確認できません。
 
----
+## 撮影と原本の保管
 
-## 🔍 Verification Logic
+撮影用アプリ「Sky Logger」で記録する際は、最初にスマートフォンのQRコードをカメラに映します。そのまま録画を続けて、目の前の風景を撮影します。
 
-Sky Logger のログのハッシュ計算には、以下の基本6項目が使用されます：
-* `uuid`
-* `videoId`
-* `finalFileName`
-* `lat`
-* `lng`
-* `createdAt`
+撮影原本（Blackmagic RAW／BRAW）は制作側で保管しています。記録システムの導入前に撮影した初期の映像「Genesis」には、照合できる公開記録がありません。
 
-さらに、**ペア撮影モード**（空と地上の同時記録）が有効な場合は、以下の2項目が追加され、最大8項目で計算されます：
-* `pairGroupId` （空と地上を結びつける共通ID）
-* `role` （"sky" または "ground"）
+[撮影と記録について](https://kub1221.github.io/sky-app-support/provenance.html)
 
-アプリ側では以下の手順で改ざん防止ハッシュを生成しています：
-1. 上記の該当項目を抽出（ペア情報がない場合は基本6項目のみ）
-2. キーを辞書順（アルファベット順）でソート
-3. Minify JSON に変換
-4. UTF-8 バイト列に対して SHA-256 計算
-5. 結果を Firestore → GitHub に保存
+<details>
+<summary>公開データを自分で見比べる方法</summary>
 
----
+1. [撮影IDの一覧](https://github.com/kub1221/sky-logger-hashes/tree/main/hashes) では、ファイル名から末尾の `.txt` を除いた部分が撮影IDです。ファイル内の1行がGitHubに公開されたハッシュ値（SHA-256）です。
+2. [照合ページ](https://kub1221.github.io/sky-logger-hashes/verify.html) に同じIDを入力して照合し、「Firestore の記録を開く」から公開記録の `fields.hash.stringValue` を確認します。アプリから開いた場合は「撮影IDとハッシュ値」を展開すると、両方の記録を開けます。
+3. 2つの値を比較します。「不一致」は値が異なることを示します。どちらかの値を取得できない場合は、照合結果を判定できません。
 
-## ✔️ Example
-```bash
-$ cat hashes/abc123.txt
-4e08f05a9d83df0a7791df272c6e19c50f6bff7d95f75c979b1f34cd7b0f6021
+アプリからの照合とID入力では、2か所の公開記録を比較します。撮影時のQRコードから撮影IDとハッシュ値を含むURLを開くと、URL内の値も比較します。ページ上ではURLの入手元は判別できません。
+
+映像ごとの照合には `hashes/` 内のファイルを使います。一覧用の `ledger.json` は使いません。GitHubの変更履歴に表示される日時は、GitHubに変更を記録した日時です。
+
+</details>
+
+## English
+
+**Watching a film in sky archive?** Open **… → ABOUT → Records for this film**. No typing is needed. When a film pairs the sky with the landscape below, each recording has its own result.
+
+**Have a recording ID?** Enter it on the [comparison page](https://kub1221.github.io/sky-logger-hashes/verify.html#en) and select **Compare**.
+
+### What a match means
+
+GitHub and Firestore show the same hash for the same recording ID. Sky Logger generates this 64-character value from recording details such as the device time and location. The calculation excludes the footage itself. The comparison cannot detect edits to the film or establish the accuracy of the recorded time or location.
+
+### Filming and storage
+
+When we use Sky Logger, we film the QR code on a phone, then move the phone out of frame and continue filming the scene in the same take. We keep the original Blackmagic RAW (BRAW) files. Early films in the Genesis series predate this system and have no public records to compare.
+
+[Recording and provenance](https://kub1221.github.io/sky-app-support/provenance.html#en)
+
+<details>
+<summary>How to compare the public records yourself</summary>
+
+1. In the [list of recording IDs](https://github.com/kub1221/sky-logger-hashes/tree/main/hashes), each filename without `.txt` is an ID. The file contains the SHA-256 hash published on GitHub.
+2. Enter the ID on the [comparison page](https://kub1221.github.io/sky-logger-hashes/verify.html#en), select **Compare**, then open the Firestore record and find `fields.hash.stringValue`. From the app, expand **Recording ID and hashes** for links to both records.
+3. Compare the two values. A mismatch means the values differ. If either value is unavailable, the comparison is inconclusive.
+
+The app and manual ID lookup compare two public entries. A link containing a recording ID and hash from a QR code also compares the hash in the URL. The page cannot establish where the link came from.
+
+Individual lookups use the file in `hashes/`. They do not depend on `ledger.json`. GitHub history shows when changes were committed.
+
+</details>
