@@ -35,7 +35,7 @@ sky archive では、空と、その下に広がる風景を一組の映像と�
 
 アプリからの照合とID入力では、2か所の公開記録を比較します。撮影時のQRコードから撮影IDとハッシュ値を含むURLを開くと、URL内の値も比較します。ページ上ではURLの入手元は判別できません。
 
-映像ごとの照合には `hashes/` 内のファイルを使います。一覧用の `ledger.json` は使いません。GitHubの変更履歴に表示される日時は、GitHubに変更を記録した日時です。
+映像ごとの照合には `hashes/` 内のファイルを使います。GitHubの変更履歴に表示される日時は、GitHubに変更を記録した日時です。
 
 </details>
 
@@ -64,6 +64,6 @@ When we use Sky Logger, we film the QR code on a phone, then move the phone out 
 
 The app and manual ID lookup compare two public entries. A link containing a recording ID and hash from a QR code also compares the hash in the URL. The page cannot establish where the link came from.
 
-Individual lookups use the file in `hashes/`. They do not depend on `ledger.json`. GitHub history shows when changes were committed.
+Individual lookups use the file in `hashes/`. GitHub history shows when changes were committed.
 
 </details>
