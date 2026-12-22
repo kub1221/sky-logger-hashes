@@ -150,15 +150,17 @@ function draw(){
       t('撮影IDを省略せずに入力してください。拡張子 .txt は不要です。','Enter the full recording ID without .txt.'),'warn');
     return;
   }
-  if(workView){
-    const binding=checkBinding(state.entries);
-    if(binding==='roles'||binding==='different'){
-      el('retry').hidden=false;
-      add(output,'section',binding==='roles'?
-        t('リンクの空・地上の区分が公開記録と異なります。撮影記録の照合を中止しました。','The recording roles in this link differ from the public records. The check for this film has stopped.'):
-        t('空と地上が別の組として登録されています。撮影記録の照合を中止しました。','Sky and Ground are registered in different groups. The check for this film has stopped.'),'warn');
-      return;
-    }
+  const binding=workView?checkBinding(state.entries):null;
+  if(binding==='roles'){
+    el('retry').hidden=false;
+    add(output,'section',t('リンクの空・地上の区分が公開記録と異なります。撮影記録の照合を中止しました。','The recording roles in this link differ from the public records. The check for this film has stopped.'),'warn');
+    return;
+  }
+  if(binding==='different'){
+    add(output,'p',t(
+      '撮影記録では、空と地上は別の組に登録されています。以下は、それぞれの映像の照合結果です。',
+      'The public records place Sky and Ground in different groups. Each result below applies to one recording.'
+    ),'context warn');
   }
   for(const [i,item] of state.entries.entries()){
     const section = add(output,'section','');
@@ -195,8 +197,8 @@ function draw(){
   }
   if(workView){
     add(output,'p',t('一致は、同じ撮影IDで公開された2つのハッシュ値が同じことを示します。映像の変更や、記録された時刻・位置の精度は確認できません。','A match means both public entries for a recording ID have the same hash. This check cannot detect edits to the footage or establish the accuracy of the time or location.'),'context');
-    if(state.entries.length>1){
-      const same=checkBinding(state.entries)==='same';
+    if(binding==='same'||binding==='unknown'){
+      const same=binding==='same';
       add(output,'p',same?
         t('空と地上は、Firestoreで同じ組に登録されています。','Sky and Ground are listed together in Firestore.'):
         t('各記録を個別に照合しました。空と地上が同じ組かどうかは確認できません。','The records were checked separately. Their grouping could not be confirmed.'),
